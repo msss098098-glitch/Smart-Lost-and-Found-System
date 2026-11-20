@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Access denied{% endblock %}{% block content %}<section class="auth"><div class="auth-card"><p class="eyebrow">403 · ACCESS DENIED</p><h1>Not authorized.</h1><p>This area is restricted to administrators.</p><a class="button" href="{% url 'dashboard' %}">Return to dashboard</a></div></section>{% endblock %}

@@ -1,0 +1,14 @@
+erDiagram
+    USER ||--o| USER_PROFILE : has
+    USER ||--o{ ITEM_REPORT : owns
+    CATEGORY ||--o{ ITEM_REPORT : classifies
+    LOCATION ||--o{ ITEM_REPORT : locates
+    ITEM_REPORT ||--o{ MATCH : lost_side
+    ITEM_REPORT ||--o{ MATCH : found_side
+    MATCH ||--o{ CLAIM : receives
+    USER ||--o{ CLAIM : submits
+    USER ||--o{ NOTIFICATION : receives
+    USER { int id string username string email }
+    ITEM_REPORT { int id string report_type string name string status date event_date }
+    MATCH { int id float overall_score string status }
+    CLAIM { int id string status text verification_answer }
