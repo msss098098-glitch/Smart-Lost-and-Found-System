@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: smart-lost-and-found
+    runtime: python
+    buildCommand: './build.sh'
+    startCommand: 'gunicorn config.wsgi:application'
+    envVars:
+      - key: DJANGO_DEBUG
+        value: '0'
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: '.onrender.com'
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-lost-and-found-db
+          property: connectionString
+  - type: pserv
+    name: smart-lost-and-found-db
+    runtime: postgres
+    plan: free
+    databaseName: lost_found
+    user: lost_found_user

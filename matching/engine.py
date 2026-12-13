@@ -21,12 +21,17 @@ def score(lost, found):
     return {'category_score':category,'brand_score':brand,'model_score':model,'color_score':color,'location_score':location,'date_score':date_score,'text_score':text,'image_score':image,'overall_score':overall}
 
 def generate_matches(report):
-    if report.report_type != 'LOST': return []
-    results=[]
-    candidates=ItemReport.objects.filter(report_type='FOUND',status__in=['APPROVED','MATCHED','PENDING']).exclude(owner=report.owner)
-    for found in candidates:
-        data=score(report,found)
+    # Generate a match regardless of whether the lost or found report was submitted first.
+    if report.report_type == 'LOST':
+        candidates = ItemReport.objects.filter(report_type='FOUND', status__in=['APPROVED','MATCHED','PENDING']).exclude(owner=report.owner)
+        pairs = [(report, found) for found in candidates]
+    else:
+        candidates = ItemReport.objects.filter(report_type='LOST', status__in=['APPROVED','MATCHED','PENDING']).exclude(owner=report.owner)
+        pairs = [(lost, report) for lost in candidates]
+    results = []
+    for lost, found in pairs:
+        data = score(lost, found)
         if data['overall_score'] >= 30:
-            match,_=Match.objects.update_or_create(lost_item=report,found_item=found,defaults={**data,'status':'POSSIBLE'})
+            match, _ = Match.objects.update_or_create(lost_item=lost, found_item=found, defaults={**data, 'status':'POSSIBLE'})
             results.append(match)
-    return sorted(results,key=lambda x:x.overall_score,reverse=True)
+    return sorted(results, key=lambda x:x.overall_score, reverse=True)
